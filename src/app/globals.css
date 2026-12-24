@@ -1,26 +1,189 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --midnight-emerald: #071d19;
+  --deep-forest: #10352c;
+  --champagne-gold: #c6a46a;
+  --warm-ivory: #f5ebd7;
+  --rich-bronze: #91683c;
+  --luminous-teal: #477d70;
+  --page-ink: #1a2b26;
+  --page-muted: #55615c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-emerald-night: #071d19;
+  --color-forest: #10352c;
+  --color-gold: #c6a46a;
+  --color-ivory: #f5ebd7;
+  --color-bronze: #91683c;
+  --color-teal-glow: #477d70;
+  --color-ink: #1a2b26;
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-quote: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  --font-ui: var(--font-manrope), "Manrope", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--midnight-emerald);
+  color: var(--warm-ivory);
+  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-heading {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+.font-editorial-quote {
+  font-family: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+}
+
+.font-ui {
+  font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
+}
+
+/* Deep midnight emerald atmospheric stage */
+.stage-emerald {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(71, 125, 112, 0.22) 0%, transparent 52%),
+    radial-gradient(circle at 18% 82%, rgba(198, 164, 106, 0.08) 0%, transparent 45%),
+    linear-gradient(170deg, #04120f 0%, #071d19 42%, #0c2b24 100%);
+}
+
+/* Realistic dark forest leather hardcover texture */
+.leather-cover {
+  background:
+    radial-gradient(rgba(198, 164, 106, 0.06) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.28) 1px, transparent 0),
+    linear-gradient(145deg, #133e33 0%, #0d2b24 52%, #091f1a 100%);
+  background-size: 16px 16px, 22px 22px, 100% 100%;
+  background-position: 0 0, 8px 10px, 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.14),
+    inset 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Warm ivory cotton paper page texture (explicit solid fallback so pages are never transparent) */
+.ivory-page {
+  background-color: #f6eedc !important;
+  background-image:
+    radial-gradient(rgba(145, 104, 60, 0.05) 1px, transparent 0),
+    linear-gradient(155deg, #fbf6ea 0%, #f5ebd7 56%, #ecdec1 100%) !important;
+  background-size: 26px 26px, 100% 100%;
+  background-position: 0 0, 0 0;
+  color: #162621 !important;
+  box-shadow: inset 0 0 28px rgba(145, 104, 60, 0.14);
+}
+
+/* Subtle gutter shadow near spine */
+.page-shadow-left {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 29, 25, 0) 80%,
+    rgba(7, 29, 25, 0.09) 95%,
+    rgba(7, 29, 25, 0.19) 100%
+  );
+}
+
+.page-shadow-right {
+  background: linear-gradient(
+    270deg,
+    rgba(7, 29, 25, 0) 80%,
+    rgba(7, 29, 25, 0.09) 95%,
+    rgba(7, 29, 25, 0.19) 100%
+  );
+}
+
+/* Metallic antique champagne-gold foil display text */
+.foil-gold {
+  background: linear-gradient(
+    135deg,
+    #f3dfb4 0%,
+    #c6a46a 38%,
+    #9c7442 70%,
+    #e6cb94 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-rule-paper {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(145, 104, 60, 0.55) 50%,
+    transparent 100%
+  );
+}
+
+.gold-rule-cover {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(198, 164, 106, 0.7) 50%,
+    transparent 100%
+  );
+}
+
+.btn-foil {
+  background: linear-gradient(135deg, #e5c991 0%, #c6a46a 55%, #a8824c 100%);
+  color: #071d19;
+  box-shadow:
+    0 14px 36px -12px rgba(198, 164, 106, 0.45),
+    inset 0 1px 0 rgba(255, 250, 232, 0.65);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease,
+    box-shadow 0.28s ease;
+}
+
+.btn-foil:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 18px 44px -10px rgba(198, 164, 106, 0.6),
+    inset 0 1px 0 rgba(255, 250, 232, 0.85);
+}
+
+/* Drop cap for chapter openers */
+.drop-cap::first-letter {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  float: left;
+  font-size: 3.1rem;
+  line-height: 0.84;
+  padding-right: 0.42rem;
+  padding-top: 0.14rem;
+  color: #10352c;
+  font-weight: 600;
+}
+
+/* StPageFlip hard-edge crispness */
+.stf__wrapper {
+  margin: 0 auto;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #c6a46a;
+  outline-offset: 2px;
+}
+
+.safe-pt {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
 }
