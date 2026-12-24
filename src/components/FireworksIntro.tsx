@@ -271,7 +271,7 @@ export function FireworksIntro({
       <button
         type="button"
         onClick={onSkip}
-        className="fixed bottom-8 right-6 sm:right-10 z-20 rounded-full border border-[#C6A46A]/45 bg-[#071D19]/75 backdrop-blur-md px-5 py-2 font-ui text-[11px] uppercase tracking-[0.24em] text-[#F5EBD7]/90 hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors cursor-pointer"
+        className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-5 sm:right-10 z-20 min-h-[42px] rounded-full border border-[#C6A46A]/45 bg-[#071D19]/75 backdrop-blur-md px-5 py-2 font-ui text-[11px] uppercase tracking-[0.24em] text-[#F5EBD7]/90 hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors cursor-pointer"
       >
         Skip Intro
       </button>

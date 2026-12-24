@@ -142,7 +142,7 @@ function renderPageInner(page: BookPageData, idx: number) {
     <div
       className={`relative w-full h-full ivory-page ${
         isLeft ? "page-shadow-left" : "page-shadow-right"
-      } px-7 pt-7 pb-5 sm:px-9 sm:pt-8 sm:pb-6 flex flex-col justify-between overflow-hidden`}
+      } px-5 pt-5 pb-4 sm:px-9 sm:pt-8 sm:pb-6 flex flex-col justify-between overflow-hidden`}
     >
       <div className="absolute inset-3 border border-[#91683C]/16 pointer-events-none" />
 
@@ -332,22 +332,27 @@ export function BookReader({
     mount.appendChild(host);
 
     const isMobile = window.innerWidth < 768;
+    const availW = Math.max(268, window.innerWidth - (isMobile ? 24 : 80));
+    const availH = Math.max(430, window.innerHeight - (isMobile ? 156 : 150));
+    const pageW = isMobile ? Math.min(availW, 400) : Math.min(Math.floor(availW / 2), 430);
+    const pageH = isMobile ? Math.min(availH, 560) : Math.min(availH, 590);
+
     const pageFlip = new PageFlip(host, {
-      width: isMobile ? 330 : 420,
-      height: isMobile ? 520 : 580,
+      width: pageW,
+      height: pageH,
       size: "stretch",
-      minWidth: 280,
+      minWidth: 260,
       maxWidth: 460,
-      minHeight: 460,
-      maxHeight: 630,
+      minHeight: 420,
+      maxHeight: 620,
       maxShadowOpacity: 0.45,
       showCover: true,
       mobileScrollSupport: true,
       usePortrait: isMobile,
       drawShadow: true,
-      flippingTime: 820,
+      flippingTime: isMobile ? 650 : 820,
       useMouseEvents: true,
-      swipeDistance: 24,
+      swipeDistance: 18,
       showPageCorners: true,
     });
 
@@ -411,37 +416,38 @@ export function BookReader({
       className="relative min-h-dvh w-full stage-emerald flex flex-col justify-between px-3 sm:px-6 safe-pt safe-pb overflow-hidden"
     >
       {/* Top minimal control bar */}
-      <header className="relative z-30 w-full max-w-5xl mx-auto flex items-center justify-between gap-2 py-2">
+      <header className="relative z-30 w-full max-w-5xl mx-auto flex items-center justify-between gap-2 py-1.5 sm:py-2">
         <button
           type="button"
           onClick={onBackToCover}
-          className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-[#C6A46A]/35 bg-[#071D19]/75 text-[#F5EBD7] hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors font-ui text-[11px] uppercase tracking-[0.16em] cursor-pointer"
+          aria-label="Back to 3D Cover"
+          className="inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-3.5 rounded-full border border-[#C6A46A]/35 bg-[#071D19]/75 text-[#F5EBD7] hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors font-ui text-[11px] uppercase tracking-[0.16em] cursor-pointer shrink-0"
         >
-          <BookMarked className="w-3.5 h-3.5" />
+          <BookMarked className="w-4 h-4" />
           <span className="hidden sm:inline">3D Cover</span>
         </button>
 
-        <span className="font-heading italic text-base sm:text-lg text-[#C6A46A] tracking-wide">
-          For Sharfa Ma&apos;am · 2027
+        <span className="font-heading italic text-[15px] sm:text-lg text-[#C6A46A] tracking-wide truncate px-1">
+          <span className="hidden sm:inline">For Sharfa Ma&apos;am · </span>2027
         </span>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <AudioControls muted={muted} onToggleMute={onToggleMute} />
           <button
             type="button"
             onClick={onReplayIntro}
             title="Replay fireworks intro"
             aria-label="Replay intro"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#C6A46A]/30 bg-[#071D19]/75 text-[#F5EBD7]/80 hover:text-[#C6A46A] hover:border-[#C6A46A] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#C6A46A]/30 bg-[#071D19]/75 text-[#F5EBD7]/80 hover:text-[#C6A46A] hover:border-[#C6A46A] transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-4 h-4" />
           </button>
         </div>
       </header>
 
       {/* Center physical page-turning book */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center py-4 sm:py-6">
-        <div className="relative w-full max-w-[900px] mx-auto flex items-center justify-center drop-shadow-[0_38px_72px_rgba(0,0,0,0.72)]">
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center py-2 sm:py-5 min-h-0">
+        <div className="relative w-full max-w-[900px] mx-auto flex items-center justify-center drop-shadow-[0_38px_72px_rgba(0,0,0,0.72)] touch-pan-y">
           {/* Untouched React-owned page source templates */}
           <div ref={sourceRef} className="hidden" aria-hidden="true">
             {BOOK_PAGES.map((page, idx) => (
@@ -469,13 +475,13 @@ export function BookReader({
       </main>
 
       {/* Bottom tactile navigation strip */}
-      <footer className="relative z-20 w-full max-w-md mx-auto flex items-center justify-between gap-4 pb-2">
+      <footer className="relative z-20 w-full max-w-md mx-auto flex items-center justify-between gap-3 pt-1 pb-1">
         <button
           type="button"
           onClick={handlePrev}
           disabled={currentPage <= 0}
           aria-label="Previous page"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#C6A46A]/40 bg-[#071D19]/80 px-4 py-2 font-ui text-[11px] uppercase tracking-[0.18em] text-[#F5EBD7] hover:bg-[#10352C] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[96px] rounded-full border border-[#C6A46A]/40 bg-[#071D19]/80 px-4 py-2 font-ui text-[11px] uppercase tracking-[0.18em] text-[#F5EBD7] hover:bg-[#10352C] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Prev</span>
@@ -490,7 +496,7 @@ export function BookReader({
           onClick={handleNext}
           disabled={currentPage >= totalPages - 1}
           aria-label="Next page"
-          className="btn-foil inline-flex items-center gap-1.5 rounded-full px-5 py-2 font-ui text-[11px] font-semibold uppercase tracking-[0.18em] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+          className="btn-foil inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[96px] rounded-full px-5 py-2 font-ui text-[11px] font-semibold uppercase tracking-[0.18em] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
         >
           <span>Next</span>
           <ChevronRight className="w-4 h-4" />

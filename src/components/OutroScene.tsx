@@ -90,7 +90,7 @@ export function OutroScene({
   return (
     <section
       aria-label="Closing reflection"
-      className="relative min-h-dvh w-full overflow-hidden flex flex-col items-center justify-center px-6 sm:px-10 py-16 text-center"
+      className="relative min-h-dvh w-full overflow-hidden flex flex-col items-center justify-center px-6 sm:px-10 py-14 safe-pt safe-pb text-center"
       style={{
         background:
           "linear-gradient(180deg, #051310 0%, #09241e 42%, #133c33 74%, #2d5549 90%, #5c573f 100%)",
@@ -174,18 +174,18 @@ export function OutroScene({
           <button
             type="button"
             onClick={onOpenBookAgain}
-            className="btn-foil inline-flex items-center gap-2 rounded-full px-7 py-3 font-ui text-xs font-semibold uppercase tracking-[0.2em] cursor-pointer"
+            className="btn-foil w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 font-ui text-xs font-semibold uppercase tracking-[0.2em] cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-4 h-4" />
             <span>Open Book Again</span>
           </button>
 
           <button
             type="button"
             onClick={onReplayAll}
-            className="inline-flex items-center gap-2 rounded-full border border-[#C6A46A]/45 bg-[#071D19]/60 px-6 py-3 font-ui text-xs uppercase tracking-[0.2em] text-[#F5EBD7] hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors cursor-pointer"
+            className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full border border-[#C6A46A]/45 bg-[#071D19]/60 px-6 py-3 font-ui text-xs uppercase tracking-[0.2em] text-[#F5EBD7] hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-4 h-4" />
             <span>Watch Intro</span>
           </button>
         </motion.div>

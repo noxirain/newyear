@@ -110,7 +110,8 @@ function createCoverTexture(): THREE.CanvasTexture {
 function RealisticBookMesh({ opening, reducedMotion }: BookModelProps) {
   const bookRef = useRef<THREE.Group>(null);
   const coverRef = useRef<THREE.Group>(null);
-  const { camera, pointer } = useThree();
+  const { camera, pointer, size } = useThree();
+  const isPortrait = size.width < size.height || size.width < 640;
 
   const coverTexture = useMemo(() => createCoverTexture(), []);
 
@@ -124,10 +125,11 @@ function RealisticBookMesh({ opening, reducedMotion }: BookModelProps) {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
 
-    // Gentle camera push-in when opening the book
-    const camZ = opening ? 3.2 : 5.75;
-    const camX = opening ? 0.0 : pointer.x * 0.45;
-    const camY = opening ? 0.15 : pointer.y * 0.25 + 0.35;
+    // Pull camera back slightly on portrait phones so the full book fits with margin
+    const baseZ = isPortrait ? 7.15 : 5.75;
+    const camZ = opening ? (isPortrait ? 4.2 : 3.2) : baseZ;
+    const camX = opening ? 0.0 : pointer.x * 0.35;
+    const camY = opening ? 0.12 : pointer.y * 0.2 + 0.28;
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, dt * 2.2);
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, dt * 2.4);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, dt * 2.4);
