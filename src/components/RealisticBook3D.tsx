@@ -111,7 +111,7 @@ function RealisticBookMesh({ opening, reducedMotion }: BookModelProps) {
   const bookRef = useRef<THREE.Group>(null);
   const coverRef = useRef<THREE.Group>(null);
   const { camera, pointer, size } = useThree();
-  const isPortrait = size.width < size.height || size.width < 640;
+  const isPortrait = size.width / Math.max(size.height, 1) < 0.9 || size.width < 640;
 
   const coverTexture = useMemo(() => createCoverTexture(), []);
 
@@ -126,10 +126,10 @@ function RealisticBookMesh({ opening, reducedMotion }: BookModelProps) {
     const t = state.clock.elapsedTime;
 
     // Pull camera back slightly on portrait phones so the full book fits with margin
-    const baseZ = isPortrait ? 7.15 : 5.75;
+    const baseZ = isPortrait ? 6.9 : 5.75;
     const camZ = opening ? (isPortrait ? 4.2 : 3.2) : baseZ;
-    const camX = opening ? 0.0 : pointer.x * 0.35;
-    const camY = opening ? 0.12 : pointer.y * 0.2 + 0.28;
+    const camX = opening ? 0.0 : pointer.x * (isPortrait ? 0.16 : 0.35);
+    const camY = opening ? 0.12 : pointer.y * (isPortrait ? 0.1 : 0.2) + 0.24;
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, dt * 2.2);
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, dt * 2.4);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, dt * 2.4);
@@ -237,10 +237,10 @@ export function RealisticBook3D({
   reducedMotion?: boolean;
 }) {
   return (
-    <div className="relative w-full h-[380px] sm:h-[460px] md:h-[520px] select-none">
+    <div className="relative w-full h-[min(52dvh,420px)] sm:h-[min(58dvh,480px)] md:h-[520px] min-h-[250px] select-none touch-pan-y">
       <Canvas
         shadows
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 0.35, 5.75], fov: 36 }}
         gl={{
           antialias: true,

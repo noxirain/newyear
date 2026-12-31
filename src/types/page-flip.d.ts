@@ -22,6 +22,7 @@ declare module "page-flip" {
     constructor(htmlParentElement: HTMLElement, settings: PageFlipSettings);
     loadFromHTML(items: NodeListOf<HTMLElement>): void;
     flip(pageNum: number, corner?: "top" | "bottom"): void;
+    turnToPage(pageNum: number): void;
     flipNext(corner?: "top" | "bottom"): void;
     flipPrev(corner?: "top" | "bottom"): void;
     on(event: string, callback: (e: { data: number }) => void): void;

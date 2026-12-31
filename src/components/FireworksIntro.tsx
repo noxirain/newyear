@@ -62,13 +62,23 @@ export function FireworksIntro({
     const ctx = canvas.getContext("2d");
     if (!ctx) return () => window.clearTimeout(endTimer);
 
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const sizeCanvas = () => {
+      if (!canvas) return;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    sizeCanvas();
 
     const onResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      sizeCanvas();
     };
     window.addEventListener("resize", onResize);
 
@@ -98,7 +108,10 @@ export function FireworksIntro({
     };
 
     const explode = (x: number, y: number, color: string) => {
-      const count = 64 + Math.floor(Math.random() * 28);
+      const isSmallScreen = width < 640;
+      const count = isSmallScreen
+        ? 44 + Math.floor(Math.random() * 18)
+        : 64 + Math.floor(Math.random() * 28);
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
         const speed = 1.4 + Math.random() * 4.4;
@@ -240,12 +253,12 @@ export function FireworksIntro({
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
       {/* Centered metallic 2027 reveal */}
-      <div className="relative z-10 text-center px-6 pointer-events-none select-none">
+      <div className="relative z-10 text-center px-5 pointer-events-none select-none safe-pl safe-pr">
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.0, delay: 0.4 }}
-          className="font-ui text-xs sm:text-sm uppercase tracking-[0.42em] text-[#C6A46A] mb-3"
+          className="font-ui text-[11px] sm:text-sm uppercase tracking-[0.38em] sm:tracking-[0.42em] text-[#C6A46A] mb-2 sm:mb-3"
         >
           Welcome To
         </motion.p>
@@ -253,7 +266,7 @@ export function FireworksIntro({
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.25, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="font-heading text-7xl sm:text-8xl md:text-[7.5rem] font-normal tracking-[0.18em] foil-gold drop-shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
+          className="font-heading text-6xl sm:text-8xl md:text-[7.5rem] font-normal tracking-[0.14em] sm:tracking-[0.18em] foil-gold drop-shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
         >
           2027
         </motion.h1>
@@ -261,7 +274,7 @@ export function FireworksIntro({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.0, delay: 1.65 }}
-          className="font-editorial-quote italic text-2xl sm:text-3xl text-[#F5EBD7]/90 mt-3"
+          className="font-editorial-quote italic text-xl sm:text-3xl text-[#F5EBD7]/90 mt-2.5 sm:mt-3"
         >
           A New Beginning — For Sharfa Ma&apos;am
         </motion.p>
@@ -271,7 +284,7 @@ export function FireworksIntro({
       <button
         type="button"
         onClick={onSkip}
-        className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-5 sm:right-10 z-20 min-h-[42px] rounded-full border border-[#C6A46A]/45 bg-[#071D19]/75 backdrop-blur-md px-5 py-2 font-ui text-[11px] uppercase tracking-[0.24em] text-[#F5EBD7]/90 hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors cursor-pointer"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] sm:right-10 z-20 min-h-[44px] rounded-full border border-[#C6A46A]/45 bg-[#071D19]/75 backdrop-blur-md px-5 py-2 font-ui text-[11px] uppercase tracking-[0.24em] text-[#F5EBD7]/90 hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors cursor-pointer touch-manipulation"
       >
         Skip Intro
       </button>
