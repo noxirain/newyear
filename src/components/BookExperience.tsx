@@ -207,7 +207,7 @@ export function BookExperience() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.68 }}
-            className="relative min-h-dvh w-full stage-emerald flex flex-col justify-between px-4 sm:px-8 safe-pt safe-pb safe-pl safe-pr overflow-hidden"
+            className="relative min-h-dvh w-full stage-emerald flex flex-col justify-between px-4 sm:px-8 safe-pt safe-pb safe-pl safe-pr overflow-x-clip"
           >
             <header className="relative z-20 max-w-5xl w-full mx-auto flex items-center justify-between gap-2 py-1.5 sm:py-2">
               <span className="font-ui text-[11px] font-semibold uppercase tracking-[0.34em] text-[#E7C98D]">

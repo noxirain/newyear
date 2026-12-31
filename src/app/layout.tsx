@@ -61,7 +61,7 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${dmSans.variable} ${instrumentSerif.variable} ${manrope.variable} scroll-smooth`}
     >
-      <body className="min-h-dvh bg-[#142923] text-[#202923] antialiased overflow-x-hidden selection:bg-[#C7A978]/30 selection:text-[#142923]">
+      <body className="min-h-dvh bg-[#142923] text-[#202923] antialiased overflow-x-clip selection:bg-[#C7A978]/30 selection:text-[#142923]">
         {children}
       </body>
     </html>

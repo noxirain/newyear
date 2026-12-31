@@ -369,7 +369,6 @@ export function BookReader({
   const [currentPage, setCurrentPage] = useState(0);
   const [direction, setDirection] = useState(1);
   const [chaptersOpen, setChaptersOpen] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const totalPages = BOOK_PAGES.length;
@@ -386,7 +385,7 @@ export function BookReader({
     setDirection(nextIdx >= currentPage ? 1 : -1);
     setCurrentPage(nextIdx);
     onPageTurn(isNewChapter);
-    scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -428,7 +427,7 @@ export function BookReader({
   return (
     <section
       aria-label="A Little Letter of Appreciation — 2027"
-      className="relative min-h-dvh w-full stage-emerald flex flex-col justify-between px-3 sm:px-6 safe-pt safe-pb safe-pl safe-pr overflow-x-hidden"
+      className="relative min-h-dvh w-full stage-emerald flex flex-col justify-between px-3 sm:px-6 safe-pt safe-pb safe-pl safe-pr overflow-x-clip"
     >
       {/* Top minimal control bar */}
       <header className="relative z-30 w-full max-w-3xl mx-auto flex items-center justify-between gap-2 py-2">
@@ -523,14 +522,13 @@ export function BookReader({
 
       {/* Main ivory book page with 3D perspective page turn */}
       <main
-        ref={scrollRef}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className="relative z-10 flex-1 w-full max-w-3xl mx-auto py-3 sm:py-5 flex flex-col justify-center"
         style={{ perspective: "1800px" }}
       >
         <div
-          className="relative rounded-2xl sm:rounded-3xl ivory-page border border-[#C5A16B]/58 overflow-hidden"
+          className="relative rounded-2xl sm:rounded-3xl ivory-page border border-[#C5A16B]/58 overflow-x-clip"
           style={{
             boxShadow:
               "4px 4px 0 #e5d8bd, 8px 8px 0 #d6c5a3, 0 34px 70px -16px rgba(0,0,0,0.74)",
