@@ -28,8 +28,8 @@ export function BookExperience() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const webglSupported = useWebGLSupport();
 
-  // Audio remains off until the visitor explicitly starts the experience or enables it
-  const [muted, setMuted] = useState(true);
+  // Sound is enabled by default until the visitor chooses to mute it
+  const [muted, setMuted] = useState(false);
   const [musicEnabled, setMusicEnabled] = useState(true);
   const [sfxEnabled, setSfxEnabled] = useState(true);
   const [fireworksEnabled, setFireworksEnabled] = useState(true);
@@ -71,6 +71,38 @@ export function BookExperience() {
       audioEngine.dispose();
     };
   }, []);
+
+  // Automatically start sound on load (when allowed) or on the first user gesture
+  useEffect(() => {
+    if (muted) return;
+
+    audioEngine.setMuted(false);
+    audioEngine.startMusic();
+
+    const tryUnlock = () => {
+      void audioEngine.unlock().then((ok) => {
+        if (ok) {
+          audioEngine.startMusic();
+          window.removeEventListener("pointerdown", tryUnlock);
+          window.removeEventListener("touchstart", tryUnlock);
+          window.removeEventListener("click", tryUnlock);
+          window.removeEventListener("keydown", tryUnlock);
+        }
+      });
+    };
+
+    window.addEventListener("pointerdown", tryUnlock, { passive: true });
+    window.addEventListener("touchstart", tryUnlock, { passive: true });
+    window.addEventListener("click", tryUnlock, { passive: true });
+    window.addEventListener("keydown", tryUnlock, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", tryUnlock);
+      window.removeEventListener("touchstart", tryUnlock);
+      window.removeEventListener("click", tryUnlock);
+      window.removeEventListener("keydown", tryUnlock);
+    };
+  }, [muted]);
 
   const handleToggleMute = useCallback(() => {
     setMuted((prev) => {

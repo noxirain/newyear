@@ -16,7 +16,7 @@ class BookAudioEngine {
   private phraseTimers: number[] = [];
   private noiseBuffer: AudioBuffer | null = null;
 
-  private muted = true;
+  private muted = false;
   private musicEnabled = true;
   private sfxEnabled = true;
   private fireworksEnabled = true;
