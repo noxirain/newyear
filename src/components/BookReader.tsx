@@ -1,299 +1,351 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { PageFlip } from "page-flip";
-import { ChevronLeft, ChevronRight, RotateCcw, BookMarked } from "lucide-react";
-import { BOOK_PAGES, BookPageData } from "@/config/bookPages";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  BookMarked,
+  List,
+  Sparkles,
+} from "lucide-react";
+import {
+  BOOK_PAGES,
+  CHAPTER_INDEX,
+  BookPageData,
+  OpenWhenCard,
+  MonthWish,
+  QuoteBlock,
+} from "@/config/bookPages";
 import { AudioControls } from "./AudioControls";
 
 interface BookReaderProps {
   onBackToCover: () => void;
   onReplayIntro: () => void;
-  onPageTurn: () => void;
+  onPageTurn: (isNewChapter: boolean) => void;
   onFinishBook: () => void;
   muted: boolean;
+  musicEnabled: boolean;
+  sfxEnabled: boolean;
+  fireworksEnabled: boolean;
+  volume: number;
   onToggleMute: () => void;
+  onToggleMusic: () => void;
+  onToggleSfx: () => void;
+  onToggleFireworks: () => void;
+  onVolumeChange: (vol: number) => void;
 }
 
-function renderPageInner(page: BookPageData, idx: number) {
-  const isLeft = idx % 2 === 0;
-
-  if (page.kind === "cover") {
-    return (
-      <div className="w-full h-full leather-cover p-5 sm:p-9 flex flex-col items-center justify-between text-center border border-[#C6A46A]/55 select-none">
-        <div className="w-full h-full border border-[#C6A46A]/55 p-4 sm:p-7 flex flex-col items-center justify-between relative">
-          <div className="pointer-events-none absolute inset-2 border border-[#C6A46A]/25" />
-          <p className="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.34em] text-[#C6A46A]">
-            · {page.year} ·
-          </p>
-          <div className="space-y-2.5 sm:space-y-3">
-            <h2 className="font-heading text-[1.75rem] sm:text-4xl font-normal foil-gold leading-[1.15] whitespace-pre-line">
-              {page.title}
-            </h2>
-            <div className="gold-rule-cover w-16 sm:w-20 mx-auto my-2 sm:my-3" />
-            <p className="font-editorial-quote italic text-lg sm:text-2xl text-[#F5EBD7]">
-              {page.recipient}
-            </p>
-            <p className="font-ui text-[9.5px] sm:text-[10px] uppercase tracking-[0.22em] sm:tracking-[0.24em] text-[#C6A46A]/80 pt-1">
-              {page.subtitle}
-            </p>
-          </div>
-          <p className="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#C6A46A]">
-            {page.author}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (page.kind === "back-cover") {
-    return (
-      <div className="w-full h-full leather-cover p-8 flex flex-col items-center justify-center text-center border border-[#C6A46A]/45 select-none">
-        <div className="w-full h-full border border-[#C6A46A]/35 flex flex-col items-center justify-center gap-4 p-6">
-          <p className="font-heading text-4xl tracking-[0.2em] foil-gold">
-            {page.year}
-          </p>
-          <div className="gold-rule-cover w-16" />
-          <p className="font-editorial-quote italic text-lg text-[#F5EBD7]/80">
-            {page.note}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (page.kind === "closing") {
-    return (
-      <div
-        className={`relative w-full h-full ivory-page ${
-          isLeft ? "page-shadow-left" : "page-shadow-right"
-        } p-6 sm:p-10 flex flex-col items-center justify-center text-center`}
-      >
-        <div className="absolute inset-3 sm:inset-4 border border-[#91683C]/25 pointer-events-none" />
-        <p className="font-heading text-[2.75rem] sm:text-6xl font-normal tracking-[0.18em] text-[#10352C] mb-4 sm:mb-5">
-          {page.year}
-        </p>
-        <div className="space-y-1 sm:space-y-1.5 mb-5 sm:mb-6">
-          {page.lines.map((l) => (
-            <p
-              key={l}
-              className="font-editorial-quote italic text-lg sm:text-2xl text-[#91683C]"
-            >
-              {l}
-            </p>
-          ))}
-        </div>
-        <div className="gold-rule-paper w-16 sm:w-20 my-4 sm:my-5" />
-        <h3 className="font-heading text-[1.45rem] sm:text-3xl font-semibold text-[#10352C]">
-          {page.headline}
-        </h3>
-        <p className="font-ui text-[10px] uppercase tracking-[0.24em] text-[#55615C] mt-2.5 sm:mt-3">
-          {page.subline}
-        </p>
-      </div>
-    );
-  }
-
-  if (page.kind === "epigraph") {
-    return (
-      <div
-        className={`relative w-full h-full ivory-page ${
-          isLeft ? "page-shadow-left" : "page-shadow-right"
-        } p-6 sm:p-12 flex flex-col items-center justify-center text-center`}
-      >
-        <div className="absolute inset-3 sm:inset-4 border border-[#91683C]/22 pointer-events-none" />
-        <p className="font-editorial-quote italic text-[1.35rem] sm:text-[1.7rem] leading-[1.44] text-[#10352C] max-w-[260px] sm:max-w-[270px]">
-          &ldquo;{page.quote}&rdquo;
-        </p>
-        <div className="gold-rule-paper w-16 my-5 sm:my-7" />
-        <p className="font-ui text-[10px] uppercase tracking-[0.28em] text-[#91683C]">
-          {page.caption}
-        </p>
-      </div>
-    );
-  }
-
-  if (page.kind === "dedication") {
-    return (
-      <div
-        className={`relative w-full h-full ivory-page ${
-          isLeft ? "page-shadow-left" : "page-shadow-right"
-        } p-6 sm:p-11 flex flex-col items-center justify-center text-center`}
-      >
-        <div className="absolute inset-3 sm:inset-4 border border-[#91683C]/22 pointer-events-none" />
-        <p className="font-ui text-[10px] uppercase tracking-[0.28em] text-[#91683C] mb-5 sm:mb-7">
-          {page.eyebrow}
-        </p>
-        <div className="space-y-3 sm:space-y-4 max-w-[260px] text-[13.5px] sm:text-[15px] leading-[1.68] sm:leading-[1.78] text-[#1A2B26]">
-          {page.lines.map((l, i) => (
-            <p key={i}>{l}</p>
-          ))}
-        </div>
-        <div className="gold-rule-paper w-16 my-5 sm:my-7" />
-        <p className="font-heading italic text-2xl text-[#10352C]">
-          {page.signature}
-        </p>
-      </div>
-    );
-  }
-
-  // Standard content pages
+function QuoteView({ quote }: { quote: QuoteBlock }) {
   return (
-    <div
-      className={`relative w-full h-full ivory-page ${
-        isLeft ? "page-shadow-left" : "page-shadow-right"
-      } px-4 pt-4 pb-3 sm:px-9 sm:pt-8 sm:pb-6 flex flex-col justify-between overflow-hidden`}
-    >
-      <div className="absolute inset-2.5 sm:inset-3 border border-[#91683C]/16 pointer-events-none" />
+    <figure className="my-5 sm:my-6 pl-4 border-l-2 border-[#C5A16B]">
+      <blockquote className="font-editorial-quote italic text-[19px] sm:text-[21px] leading-[1.55] text-[#123B30] whitespace-pre-line">
+        &ldquo;{quote.text}&rdquo;
+      </blockquote>
+      <figcaption className="mt-2 font-ui text-[12px] tracking-wide text-[#6A5A42]">
+        — {quote.source}
+      </figcaption>
+    </figure>
+  );
+}
 
-      <div className="relative z-10 flex-1 flex flex-col justify-between min-h-0">
-        <div className="flex-1 min-h-0 page-scroll pr-1">
-          {"chapterNumber" in page && page.chapterNumber && (
-            <p className="font-ui text-[9px] sm:text-[9.5px] font-semibold uppercase tracking-[0.24em] text-[#91683C] mb-1">
-              {page.chapterNumber}
-            </p>
-          )}
+function StanzaBlock({ lines }: { lines: string[] }) {
+  return (
+    <div className="text-[17px] sm:text-[18.5px] leading-[1.72] text-[#25231F] space-y-0.5">
+      {lines.map((line, i) => (
+        <p key={i}>{line}</p>
+      ))}
+    </div>
+  );
+}
 
-          {"title" in page && page.title && (
-            <>
-              <h3 className="font-heading text-[1.35rem] sm:text-[1.78rem] font-semibold leading-[1.13] text-[#10352C] mb-2">
-                {page.title}
-              </h3>
-              <div className="w-10 sm:w-12 h-[1px] bg-[#C6A46A] mb-2.5 sm:mb-4" />
-            </>
-          )}
+function DuasInteractiveView({
+  introStanza,
+  duas,
+  quote,
+}: {
+  introStanza: string[];
+  duas: string[][];
+  quote: QuoteBlock;
+}) {
+  const [duaIdx, setDuaIdx] = useState(0);
+  const [showAll, setShowAll] = useState(false);
 
-          {page.kind === "chapter" && (
-            <div className="space-y-2.5 sm:space-y-3.5 text-[12.8px] sm:text-[14.5px] leading-[1.56] sm:leading-[1.65] text-[#1A2B26]">
-              {page.quote && (
-                <blockquote className="pl-3 border-l-2 border-[#C6A46A] font-editorial-quote italic text-[15.5px] sm:text-[18.5px] leading-[1.3] sm:leading-[1.34] text-[#10352C] mb-2 sm:mb-3">
-                  &ldquo;{page.quote}&rdquo;
-                </blockquote>
-              )}
-              {page.paragraphs.map((p, i) => (
-                <p key={i} className={page.dropCap && i === 0 ? "drop-cap" : ""}>
-                  {p}
-                </p>
-              ))}
-              {page.tags && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {page.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-full border border-[#91683C]/40 px-2 py-0.5 text-[9px] sm:text-[9.5px] font-ui uppercase tracking-wider text-[#10352C] bg-[#EFE3CB]/75"
-                    >
-                      {t}
-                    </span>
+  return (
+    <div className="space-y-6">
+      <QuoteView quote={quote} />
+      <StanzaBlock lines={introStanza} />
+
+      <div className="pt-2">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <span className="inline-flex items-center gap-1.5 font-ui text-[11px] uppercase tracking-[0.22em] text-[#91683C]">
+            <Sparkles className="w-3.5 h-3.5 text-[#C5A16B]" />
+            Dua {duaIdx + 1} of {duas.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="font-ui text-[11px] uppercase tracking-[0.18em] text-[#123B30] underline underline-offset-4 decoration-[#C5A16B] hover:text-[#542D36] cursor-pointer touch-manipulation"
+          >
+            {showAll ? "One by one" : "Show all"}
+          </button>
+        </div>
+
+        {!showAll ? (
+          <div className="space-y-4">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={duaIdx}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="rounded-2xl bg-[#FBF6EA] p-6 sm:p-8 border border-[#C5A16B]/45 dua-glow text-center"
+              >
+                <div className="text-[18px] sm:text-[20px] leading-[1.78] text-[#123B30] font-editorial-quote italic space-y-1">
+                  {duas[duaIdx].map((line, i) => (
+                    <p key={i}>{line}</p>
                   ))}
                 </div>
-              )}
-              {page.closingNote && (
-                <p className="pt-2 sm:pt-3 mt-2.5 sm:mt-4 font-editorial-quote italic text-[14.2px] sm:text-[16.2px] leading-[1.36] sm:leading-[1.4] text-[#91683C] border-t border-[#91683C]/22">
-                  {page.closingNote}
-                </p>
-              )}
-            </div>
-          )}
+              </motion.div>
+            </AnimatePresence>
 
-          {page.kind === "pillars" && (
-            <div className="space-y-2.5 sm:space-y-3.5 pt-0.5">
-              {page.items.map((item) => (
-                <div
-                  key={item.label}
-                  className="border-l-2 border-[#C6A46A] pl-3 py-0.5 sm:pl-3.5 sm:py-1"
-                >
-                  <p className="font-ui text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] text-[#91683C] mb-0.5">
-                    {item.label}
-                  </p>
-                  <p className="text-[12.5px] sm:text-[14px] leading-[1.5] sm:leading-[1.56] text-[#1A2B26]">
-                    {item.detail}
-                  </p>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setDuaIdx((i) => Math.max(0, i - 1))}
+                disabled={duaIdx === 0}
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[#C5A16B]/50 px-4 py-2 font-ui text-[11px] uppercase tracking-[0.16em] text-[#123B30] disabled:opacity-35 cursor-pointer touch-manipulation hover:bg-[#EDE2CC]/70 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Previous
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setDuaIdx((i) => Math.min(duas.length - 1, i + 1))
+                }
+                disabled={duaIdx === duas.length - 1}
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[#C5A16B]/70 bg-[#123B30] px-5 py-2 font-ui text-[11px] uppercase tracking-[0.16em] text-[#F6EFDF] disabled:opacity-35 cursor-pointer touch-manipulation hover:bg-[#071D19] transition-colors"
+              >
+                Next Dua
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {duas.map((dua, i) => (
+              <div
+                key={i}
+                className="rounded-xl bg-[#FBF6EA]/90 p-5 border border-[#C5A16B]/35 dua-glow"
+              >
+                <div className="text-[17px] sm:text-[18px] leading-[1.72] text-[#25231F] space-y-0.5">
+                  {dua.map((line, j) => (
+                    <p key={j}>{line}</p>
+                  ))}
                 </div>
-              ))}
-              {page.footerNote && (
-                <p className="pt-2.5 sm:pt-3 mt-2.5 sm:mt-4 font-editorial-quote italic text-[14.2px] sm:text-[15.5px] leading-snug text-[#10352C] border-t border-[#91683C]/22">
-                  {page.footerNote}
-                </p>
-              )}
-            </div>
-          )}
-
-          {page.kind === "wishes" && (
-            <div className="space-y-2.5 sm:space-y-3.5 pt-0.5">
-              {page.wishes.map((w) => (
-                <div key={w.number} className="flex items-start gap-2 sm:gap-2.5">
-                  <span className="font-heading italic text-[15px] sm:text-base text-[#91683C] shrink-0 leading-tight mt-0.5">
-                    {w.number}
-                  </span>
-                  <div>
-                    <p className="font-heading text-[15.5px] sm:text-[17px] font-semibold text-[#10352C] leading-tight mb-0.5">
-                      {w.title}
-                    </p>
-                    <p className="text-[12.2px] sm:text-[13.8px] leading-[1.45] sm:leading-[1.52] text-[#2B3B35]">
-                      {w.text}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {page.kind === "reminders" && (
-            <div className="space-y-2.5 sm:space-y-3 text-[12.6px] sm:text-[14.2px] text-[#1A2B26]">
-              {page.intro && (
-                <p className="font-editorial-quote italic text-[15.5px] sm:text-[17.5px] leading-snug text-[#10352C] mb-2">
-                  {page.intro}
-                </p>
-              )}
-              <ul className="space-y-2 sm:space-y-3">
-                {page.items.map((item, i) => (
-                  <li key={item} className="flex items-start gap-2 sm:gap-2.5">
-                    <span className="font-ui text-[9.5px] sm:text-[10px] font-semibold text-[#91683C] mt-0.5 tabular-nums">
-                      0{i + 1}
-                    </span>
-                    <span className="leading-[1.48] sm:leading-[1.56]">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {page.kind === "letter" && (
-            <div className="space-y-2.5 sm:space-y-3.5 text-[12.8px] sm:text-[14.5px] leading-[1.54] sm:leading-[1.64] text-[#1A2B26]">
-              {page.salutation && (
-                <p className="font-heading italic text-[1.4rem] sm:text-[1.7rem] text-[#10352C] mb-0.5">
-                  {page.salutation}
-                </p>
-              )}
-              {page.paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              {page.boldLine && (
-                <p className="font-heading text-[1.35rem] sm:text-2xl font-semibold text-[#10352C] pt-1.5">
-                  {page.boldLine}
-                </p>
-              )}
-              {page.author && (
-                <div className="pt-2 border-t border-[#91683C]/28">
-                  <p className="text-[12px] sm:text-[12.5px] text-[#55615C]">{page.signOff}</p>
-                  <p className="font-heading italic text-[1.65rem] sm:text-3xl text-[#10352C] leading-tight">
-                    {page.author}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Clean subtle page numeral anchored at bottom */}
-        <div className="pt-1.5 sm:pt-2 shrink-0 flex items-center justify-center gap-2.5 sm:gap-3">
-          <span className="h-[1px] w-8 sm:w-10 bg-[#C6A46A]/45" />
-          <span className="font-heading italic text-[11px] sm:text-xs tracking-[0.26em] text-[#91683C]">
-            {page.pageNumber}
-          </span>
-          <span className="h-[1px] w-8 sm:w-10 bg-[#C6A46A]/45" />
-        </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
+    </div>
+  );
+}
+
+function MonthByMonthView({ wishes }: { wishes: MonthWish[] }) {
+  const [selected, setSelected] = useState(0);
+  const current = wishes[selected];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+        {wishes.map((item, idx) => {
+          const active = idx === selected;
+          return (
+            <button
+              key={item.month}
+              type="button"
+              onClick={() => setSelected(idx)}
+              className={`min-h-[42px] rounded-xl border px-2 py-2 font-ui text-[11.5px] sm:text-[12px] tracking-wide transition-colors cursor-pointer touch-manipulation ${
+                active
+                  ? "bg-[#123B30] border-[#123B30] text-[#E7C98D] shadow-sm"
+                  : "bg-[#FBF6EA]/80 border-[#C5A16B]/35 text-[#25231F] hover:border-[#C5A16B]"
+              }`}
+            >
+              {item.month.slice(0, 3)}
+            </button>
+          );
+        })}
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current.month}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-2xl bg-[#FBF6EA] border border-[#C5A16B]/45 dua-glow p-6 sm:p-8 text-center"
+        >
+          <p className="font-ui text-[11px] uppercase tracking-[0.28em] text-[#91683C] mb-3">
+            {current.month} 2027
+          </p>
+          <p className="font-heading text-[24px] sm:text-[28px] leading-[1.45] text-[#123B30]">
+            {current.month}: {current.wish}
+          </p>
+        </motion.div>
+      </AnimatePresence>
+
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setSelected((i) => Math.max(0, i - 1))}
+          disabled={selected === 0}
+          className="min-h-[42px] inline-flex items-center gap-1 rounded-full border border-[#C5A16B]/45 px-4 font-ui text-[11px] uppercase tracking-[0.16em] text-[#123B30] disabled:opacity-35 cursor-pointer touch-manipulation"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Prev
+        </button>
+        <span className="font-ui text-[11px] uppercase tracking-[0.2em] text-[#6A5A42] tabular-nums">
+          {selected + 1} / {wishes.length}
+        </span>
+        <button
+          type="button"
+          onClick={() => setSelected((i) => Math.min(wishes.length - 1, i + 1))}
+          disabled={selected === wishes.length - 1}
+          className="min-h-[42px] inline-flex items-center gap-1 rounded-full border border-[#C5A16B]/45 px-4 font-ui text-[11px] uppercase tracking-[0.16em] text-[#123B30] disabled:opacity-35 cursor-pointer touch-manipulation"
+        >
+          Next
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function OpenWhenCardsView({ cards }: { cards: OpenWhenCard[] }) {
+  const [openIndices, setOpenIndices] = useState<number[]>([]);
+
+  const toggle = (idx: number) => {
+    setOpenIndices((prev) =>
+      prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]
+    );
+  };
+
+  return (
+    <div className="space-y-3">
+      <p className="font-ui text-[12px] text-[#6A5A42] mb-4">
+        Tap any card to open it whenever you need it.
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {cards.map((card, idx) => {
+          const isOpen = openIndices.includes(idx);
+          return (
+            <button
+              key={card.prompt}
+              type="button"
+              onClick={() => toggle(idx)}
+              aria-expanded={isOpen}
+              className={`w-full text-left rounded-2xl border p-4 sm:p-5 transition-all cursor-pointer touch-manipulation ${
+                isOpen
+                  ? "bg-[#FBF6EA] border-[#C5A16B] dua-glow"
+                  : "bg-[#FBF6EA]/75 border-[#C5A16B]/35 hover:border-[#C5A16B]/80"
+              }`}
+            >
+              <p className="font-heading text-[20px] leading-[1.3] font-semibold text-[#123B30]">
+                {card.prompt}:
+              </p>
+              <AnimatePresence initial={false}>
+                {isOpen ? (
+                  <motion.p
+                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                    animate={{ opacity: 1, height: "auto", marginTop: 10 }}
+                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden text-[17px] leading-[1.7] text-[#25231F]"
+                  >
+                    {card.message}
+                  </motion.p>
+                ) : (
+                  <p className="mt-1.5 font-ui text-[11px] uppercase tracking-[0.2em] text-[#91683C]">
+                    Tap to open
+                  </p>
+                )}
+              </AnimatePresence>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PageContent({ page }: { page: BookPageData }) {
+  return (
+    <div className="space-y-5">
+      <header className="space-y-2 pb-2 border-b border-[#C5A16B]/35">
+        <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.26em] text-[#91683C]">
+          Chapter {page.chapterNumber}
+        </p>
+        <h2 className="font-heading text-[28px] sm:text-[34px] font-semibold leading-[1.18] text-[#123B30]">
+          {page.chapterTitle}
+        </h2>
+      </header>
+
+      {page.kind === "stanzas" && (
+        <div className="space-y-5 pt-1">
+          {page.quote && <QuoteView quote={page.quote} />}
+          {page.stanzas.map((stanza, i) => (
+            <StanzaBlock key={i} lines={stanza} />
+          ))}
+        </div>
+      )}
+
+      {page.kind === "lessons" && (
+        <div className="space-y-5 pt-1">
+          {page.quote && <QuoteView quote={page.quote} />}
+          {page.introStanzas?.map((stanza, i) => (
+            <StanzaBlock key={i} lines={stanza} />
+          ))}
+          <div className="space-y-5 pt-1">
+            {page.lessons.map((lesson) => (
+              <div
+                key={lesson.number}
+                className="pl-4 border-l-2 border-[#C5A16B]/70 space-y-1"
+              >
+                <p className="text-[17px] sm:text-[18.5px] leading-[1.6] font-semibold text-[#123B30]">
+                  {lesson.number}. {lesson.heading}
+                </p>
+                <div className="text-[17px] sm:text-[18px] leading-[1.7] text-[#25231F] space-y-0.5">
+                  {lesson.lines.map((line, i) => (
+                    <p key={i}>{line}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          {page.outroStanzas?.map((stanza, i) => (
+            <div key={i} className="pt-2">
+              <StanzaBlock lines={stanza} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {page.kind === "duas" && (
+        <DuasInteractiveView
+          quote={page.quote}
+          introStanza={page.introStanza}
+          duas={page.duas}
+        />
+      )}
+
+      {page.kind === "months" && <MonthByMonthView wishes={page.wishes} />}
+
+      {page.kind === "open-when" && <OpenWhenCardsView cards={page.cards} />}
     </div>
   );
 }
@@ -304,228 +356,263 @@ export function BookReader({
   onPageTurn,
   onFinishBook,
   muted,
+  musicEnabled,
+  sfxEnabled,
+  fireworksEnabled,
+  volume,
   onToggleMute,
+  onToggleMusic,
+  onToggleSfx,
+  onToggleFireworks,
+  onVolumeChange,
 }: BookReaderProps) {
-  const mountRef = useRef<HTMLDivElement>(null);
-  const sourceRef = useRef<HTMLDivElement>(null);
-  const flipRef = useRef<PageFlip | null>(null);
-  const currentPageRef = useRef(0);
-  const hasAutoOpenedRef = useRef(false);
   const [currentPage, setCurrentPage] = useState(0);
-  const [isMobileLayout, setIsMobileLayout] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth < 768 : true
-  );
+  const [direction, setDirection] = useState(1);
+  const [chaptersOpen, setChaptersOpen] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
   const totalPages = BOOK_PAGES.length;
 
-  useEffect(() => {
-    const onResize = () => {
-      setIsMobileLayout(window.innerWidth < 768);
-    };
-    window.addEventListener("resize", onResize);
-    window.addEventListener("orientationchange", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("orientationchange", onResize);
-    };
-  }, []);
+  const goToPage = (nextIdx: number) => {
+    if (nextIdx < 0) return;
+    if (nextIdx >= totalPages) {
+      onFinishBook();
+      return;
+    }
+    const nextPage = BOOK_PAGES[nextIdx];
+    const prevPage = BOOK_PAGES[currentPage];
+    const isNewChapter = nextPage.chapterNumber !== prevPage.chapterNumber;
+    setDirection(nextIdx >= currentPage ? 1 : -1);
+    setCurrentPage(nextIdx);
+    onPageTurn(isNewChapter);
+    scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   useEffect(() => {
-    const mount = mountRef.current;
-    const source = sourceRef.current;
-    if (!mount || !source) return;
-
-    // Create a fresh DOM host so React's own nodes are never mutated by page-flip
-    // (fixes React 19 Strict Mode double-mount cleanly)
-    mount.innerHTML = "";
-    const host = document.createElement("div");
-    host.className = "mx-auto";
-
-    const originalNodes = source.querySelectorAll<HTMLElement>(".book-page-node");
-    if (originalNodes.length === 0) return;
-
-    originalNodes.forEach((node) => {
-      host.appendChild(node.cloneNode(true));
-    });
-    mount.appendChild(host);
-
-    const isMobile = isMobileLayout;
-    const availW = Math.max(252, window.innerWidth - (isMobile ? 20 : 80));
-    const availH = Math.max(380, window.innerHeight - (isMobile ? 148 : 150));
-    const pageW = isMobile
-      ? Math.min(availW, 420)
-      : Math.min(Math.floor(availW / 2), 430);
-    const pageH = isMobile
-      ? Math.min(availH, 640)
-      : Math.min(availH, 590);
-
-    const pageFlip = new PageFlip(host, {
-      width: pageW,
-      height: pageH,
-      size: "stretch",
-      minWidth: isMobile ? 250 : 280,
-      maxWidth: 460,
-      minHeight: isMobile ? 380 : 420,
-      maxHeight: isMobile ? 660 : 620,
-      maxShadowOpacity: 0.45,
-      showCover: true,
-      mobileScrollSupport: true,
-      usePortrait: isMobile,
-      drawShadow: true,
-      flippingTime: isMobile ? 600 : 820,
-      useMouseEvents: true,
-      swipeDistance: isMobile ? 14 : 18,
-      showPageCorners: true,
-    });
-
-    const clonedNodes = host.querySelectorAll<HTMLElement>(".book-page-node");
-    pageFlip.loadFromHTML(clonedNodes as unknown as NodeListOf<HTMLElement>);
-
-    // Restore page after resize/orientation change, or auto-open on first mount
-    const openTimer = window.setTimeout(() => {
-      try {
-        if (!hasAutoOpenedRef.current) {
-          hasAutoOpenedRef.current = true;
-          pageFlip.flip(1);
-        } else if (currentPageRef.current > 0) {
-          pageFlip.turnToPage(currentPageRef.current);
-        }
-      } catch {
-        // safe fallback
-      }
-    }, hasAutoOpenedRef.current ? 80 : 350);
-
-    let finishTimer: number | null = null;
-    pageFlip.on("flip", (e: { data: number }) => {
-      currentPageRef.current = e.data;
-      setCurrentPage(e.data);
-      onPageTurn();
-      if (e.data >= BOOK_PAGES.length - 1) {
-        if (finishTimer !== null) window.clearTimeout(finishTimer);
-        finishTimer = window.setTimeout(() => {
-          onFinishBook();
-        }, 1250);
-      }
-    });
-
-    flipRef.current = pageFlip;
-
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") pageFlip.flipNext();
-      if (e.key === "ArrowLeft") pageFlip.flipPrev();
+      if (e.key === "ArrowRight") goToPage(currentPage + 1);
+      if (e.key === "ArrowLeft") goToPage(currentPage - 1);
     };
     window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
-    return () => {
-      window.clearTimeout(openTimer);
-      if (finishTimer !== null) window.clearTimeout(finishTimer);
-      window.removeEventListener("keydown", onKeyDown);
-      try {
-        pageFlip.destroy();
-      } catch {
-        // already destroyed
-      }
-      if (mount) mount.innerHTML = "";
-      flipRef.current = null;
-    };
-  }, [isMobileLayout, onPageTurn, onFinishBook]);
-
-  const handlePrev = () => {
-    flipRef.current?.flipPrev();
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
   };
 
-  const handleNext = () => {
-    flipRef.current?.flipNext();
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    // Do not turn page if the visitor is actively selecting text
+    const sel = window.getSelection()?.toString();
+    if (sel && sel.length > 0) {
+      touchStartX.current = null;
+      touchStartY.current = null;
+      return;
+    }
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+    touchStartX.current = null;
+    touchStartY.current = null;
+    // Trigger swipe only for clear horizontal gestures
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) goToPage(currentPage + 1);
+      if (dx > 0 && currentPage > 0) goToPage(currentPage - 1);
+    }
   };
+
+  const activePage = BOOK_PAGES[currentPage];
 
   return (
     <section
-      aria-label="Interactive New Year 2027 Book"
-      className="relative min-h-dvh w-full stage-emerald flex flex-col justify-between px-2.5 sm:px-6 safe-pt safe-pb safe-pl safe-pr overflow-hidden"
+      aria-label="A Little Letter of Appreciation — 2027"
+      className="relative min-h-dvh w-full stage-emerald flex flex-col justify-between px-3 sm:px-6 safe-pt safe-pb safe-pl safe-pr overflow-x-hidden"
     >
       {/* Top minimal control bar */}
-      <header className="relative z-30 w-full max-w-5xl mx-auto flex items-center justify-between gap-2 py-1 sm:py-2">
-        <button
-          type="button"
-          onClick={onBackToCover}
-          aria-label="Back to 3D Cover"
-          className="inline-flex items-center justify-center gap-2 min-h-[40px] min-w-[40px] px-2.5 sm:px-3.5 rounded-full border border-[#C6A46A]/35 bg-[#071D19]/75 text-[#F5EBD7] hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors font-ui text-[11px] uppercase tracking-[0.16em] cursor-pointer touch-manipulation shrink-0"
-        >
-          <BookMarked className="w-4 h-4" />
-          <span className="hidden sm:inline">3D Cover</span>
-        </button>
+      <header className="relative z-30 w-full max-w-3xl mx-auto flex items-center justify-between gap-2 py-2">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onBackToCover}
+            aria-label="Back to cover"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] min-w-[42px] px-2.5 sm:px-3.5 rounded-full border border-[#C5A16B]/35 bg-[#071D19]/80 text-[#F6EFDF] hover:border-[#E7C98D] hover:text-[#E7C98D] transition-colors font-ui text-[11px] uppercase tracking-[0.16em] cursor-pointer touch-manipulation"
+          >
+            <BookMarked className="w-4 h-4" />
+            <span className="hidden sm:inline">Cover</span>
+          </button>
 
-        <span className="font-heading italic text-[15px] sm:text-lg text-[#C6A46A] tracking-wide truncate px-1">
-          <span className="hidden sm:inline">For Sharfa Ma&apos;am · </span>2027
-        </span>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setChaptersOpen((v) => !v)}
+              aria-label="Chapters list"
+              aria-expanded={chaptersOpen}
+              className={`inline-flex items-center justify-center gap-1.5 min-h-[42px] min-w-[42px] px-3 rounded-full border transition-colors font-ui text-[11px] uppercase tracking-[0.16em] cursor-pointer touch-manipulation ${
+                chaptersOpen
+                  ? "border-[#E7C98D] bg-[#123B30] text-[#E7C98D]"
+                  : "border-[#C5A16B]/35 bg-[#071D19]/80 text-[#F6EFDF] hover:border-[#C5A16B] hover:text-[#E7C98D]"
+              }`}
+            >
+              <List className="w-4 h-4" />
+              <span className="hidden sm:inline">Chapters</span>
+            </button>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <AudioControls muted={muted} onToggleMute={onToggleMute} />
+            {chaptersOpen && (
+              <div
+                role="menu"
+                aria-label="Jump to chapter"
+                className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-16 sm:top-13 z-50 sm:w-72 max-h-[65dvh] overflow-y-auto page-scroll rounded-2xl border border-[#C5A16B]/40 bg-[#071D19]/98 backdrop-blur-xl p-2 shadow-[0_28px_56px_rgba(0,0,0,0.75)]"
+              >
+                <p className="px-3 py-2 font-ui text-[10px] uppercase tracking-[0.24em] text-[#C5A16B]">
+                  All Chapters
+                </p>
+                {CHAPTER_INDEX.map((ch) => {
+                  const isCurrent = activePage.chapterNumber === ch.chapterNumber;
+                  return (
+                    <button
+                      key={ch.chapterNumber}
+                      type="button"
+                      onClick={() => {
+                        setChaptersOpen(false);
+                        goToPage(ch.firstPageIndex);
+                      }}
+                      className={`w-full text-left px-3 py-2.5 rounded-xl font-ui text-[13px] transition-colors cursor-pointer touch-manipulation flex items-center gap-2.5 ${
+                        isCurrent
+                          ? "bg-[#123B30] text-[#E7C98D]"
+                          : "text-[#F6EFDF]/85 hover:bg-[#123B30]/60 hover:text-[#E7C98D]"
+                      }`}
+                    >
+                      <span className="text-[11px] tabular-nums text-[#C5A16B] w-5 shrink-0">
+                        {ch.chapterNumber}.
+                      </span>
+                      <span className="truncate">{ch.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <AudioControls
+            muted={muted}
+            musicEnabled={musicEnabled}
+            sfxEnabled={sfxEnabled}
+            fireworksEnabled={fireworksEnabled}
+            volume={volume}
+            onToggleMute={onToggleMute}
+            onToggleMusic={onToggleMusic}
+            onToggleSfx={onToggleSfx}
+            onToggleFireworks={onToggleFireworks}
+            onVolumeChange={onVolumeChange}
+          />
           <button
             type="button"
             onClick={onReplayIntro}
-            title="Replay fireworks intro"
+            title="Replay intro"
             aria-label="Replay intro"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#C6A46A]/30 bg-[#071D19]/75 text-[#F5EBD7]/80 hover:text-[#C6A46A] hover:border-[#C6A46A] transition-colors cursor-pointer touch-manipulation"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#C5A16B]/30 bg-[#071D19]/80 text-[#F6EFDF]/80 hover:text-[#E7C98D] hover:border-[#C5A16B] transition-colors cursor-pointer touch-manipulation"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
         </div>
       </header>
 
-      {/* Center physical page-turning book */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center py-1.5 sm:py-5 min-h-0">
-        <div className="relative w-full max-w-[900px] mx-auto flex items-center justify-center drop-shadow-[0_38px_72px_rgba(0,0,0,0.72)] touch-pan-y">
-          {/* Untouched React-owned page source templates */}
-          <div ref={sourceRef} className="hidden" aria-hidden="true">
-            {BOOK_PAGES.map((page, idx) => (
-              <div
-                key={idx}
-                className="book-page-node overflow-hidden rounded-[2px]"
-                style={
-                  page.kind === "cover" || page.kind === "back-cover"
-                    ? { backgroundColor: "#0e2f27", color: "#f5ebd7" }
-                    : { backgroundColor: "#f6eedc", color: "#162621" }
-                }
-                data-density={
-                  page.kind === "cover" || page.kind === "back-cover"
-                    ? "hard"
-                    : "soft"
-                }
+      {/* Main ivory book page with 3D perspective page turn */}
+      <main
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative z-10 flex-1 w-full max-w-3xl mx-auto py-3 sm:py-5 flex flex-col justify-center"
+        style={{ perspective: "1800px" }}
+      >
+        <div
+          className="relative rounded-2xl sm:rounded-3xl ivory-page border border-[#C5A16B]/58 overflow-hidden"
+          style={{
+            boxShadow:
+              "4px 4px 0 #e5d8bd, 8px 8px 0 #d6c5a3, 0 34px 70px -16px rgba(0,0,0,0.74)",
+          }}
+        >
+          {/* Subtle decorative inner frame */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2.5 sm:inset-4 rounded-xl sm:rounded-2xl border border-[#C5A16B]/22"
+          />
+          {/* Fine ornamental gold corner brackets */}
+          <span aria-hidden="true" className="pointer-events-none absolute top-4 left-4 w-4 h-4 border-t border-l border-[#C5A16B]/55" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-4 right-4 w-4 h-4 border-t border-r border-[#C5A16B]/55" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 left-4 w-4 h-4 border-b border-l border-[#C5A16B]/55" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 w-4 h-4 border-b border-r border-[#C5A16B]/55" />
+          {/* Subtle burgundy silk ribbon accent */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-8 sm:right-12 w-3 h-8 rounded-b-[2px] ribbon-bookmark opacity-90"
+          />
+
+          <div className="relative z-10 px-6 py-7 sm:px-11 sm:py-10">
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.article
+                key={currentPage}
+                initial={{
+                  opacity: 0,
+                  rotateY: direction > 0 ? 14 : -14,
+                  x: direction > 0 ? 18 : -18,
+                }}
+                animate={{ opacity: 1, rotateY: 0, x: 0 }}
+                exit={{
+                  opacity: 0,
+                  rotateY: direction > 0 ? -16 : 16,
+                  x: direction > 0 ? -20 : 20,
+                }}
+                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  transformOrigin: direction > 0 ? "left center" : "right center",
+                  transformStyle: "preserve-3d",
+                }}
               >
-                {renderPageInner(page, idx)}
-              </div>
-            ))}
+                <PageContent page={activePage} />
+              </motion.article>
+            </AnimatePresence>
+
+            {/* Small page number at bottom of the page */}
+            <div className="mt-8 pt-4 border-t border-[#C5A16B]/25 flex items-center justify-center gap-3">
+              <span className="h-[1px] w-8 bg-[#C5A16B]/45" />
+              <span className="font-heading italic text-sm tracking-[0.2em] text-[#91683C] tabular-nums">
+                {currentPage + 1} / {totalPages}
+              </span>
+              <span className="h-[1px] w-8 bg-[#C5A16B]/45" />
+            </div>
           </div>
-          {/* Dedicated host where PageFlip mounts cloned pages safely */}
-          <div ref={mountRef} className="w-full flex items-center justify-center" />
         </div>
       </main>
 
-      {/* Bottom tactile navigation strip */}
-      <footer className="relative z-20 w-full max-w-md mx-auto flex items-center justify-between gap-2.5 sm:gap-3 pt-1 pb-0.5 sm:pb-1">
+      {/* Bottom Back / Next navigation */}
+      <footer className="relative z-20 w-full max-w-3xl mx-auto flex items-center justify-between gap-3 py-2.5">
         <button
           type="button"
-          onClick={handlePrev}
+          onClick={() => goToPage(currentPage - 1)}
           disabled={currentPage <= 0}
-          aria-label="Previous page"
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[96px] sm:min-w-[104px] rounded-full border border-[#C6A46A]/40 bg-[#071D19]/80 px-4 py-2 font-ui text-[11px] uppercase tracking-[0.18em] text-[#F5EBD7] hover:bg-[#10352C] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer touch-manipulation"
+          aria-label="Back"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[46px] min-w-[104px] rounded-full border border-[#C5A16B]/45 bg-[#071D19]/85 px-5 py-2.5 font-ui text-[12px] uppercase tracking-[0.18em] text-[#F6EFDF] hover:bg-[#123B30] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer touch-manipulation"
         >
           <ChevronLeft className="w-4 h-4" />
-          <span>Prev</span>
+          <span>Back</span>
         </button>
 
-        <span className="font-ui text-[11px] uppercase tracking-[0.2em] text-[#C6A46A]/90 tabular-nums shrink-0">
-          {Math.min(currentPage + 1, totalPages)} / {totalPages}
+        <span className="hidden sm:inline font-ui text-[11px] uppercase tracking-[0.2em] text-[#C5A16B]/85 tabular-nums">
+          Chapter {activePage.chapterNumber} of 15
         </span>
 
         <button
           type="button"
-          onClick={handleNext}
-          disabled={currentPage >= totalPages - 1}
-          aria-label="Next page"
-          className="btn-foil inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[96px] sm:min-w-[104px] rounded-full px-5 py-2 font-ui text-[11px] font-semibold uppercase tracking-[0.18em] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer touch-manipulation"
+          onClick={() => goToPage(currentPage + 1)}
+          aria-label={currentPage >= totalPages - 1 ? "Finish" : "Next"}
+          className="btn-foil inline-flex items-center justify-center gap-1.5 min-h-[46px] min-w-[104px] rounded-full px-6 py-2.5 font-ui text-[12px] font-semibold uppercase tracking-[0.18em] cursor-pointer touch-manipulation"
         >
-          <span>Next</span>
+          <span>{currentPage >= totalPages - 1 ? "Finish" : "Next"}</span>
           <ChevronRight className="w-4 h-4" />
         </button>
       </footer>

@@ -2,23 +2,25 @@
 
 :root {
   --midnight-emerald: #071d19;
-  --deep-forest: #10352c;
-  --champagne-gold: #c6a46a;
-  --warm-ivory: #f5ebd7;
-  --rich-bronze: #91683c;
-  --luminous-teal: #477d70;
-  --page-ink: #1a2b26;
-  --page-muted: #55615c;
+  --royal-forest: #123b30;
+  --burgundy: #542d36;
+  --antique-champagne: #c5a16b;
+  --warm-gold: #e7c98d;
+  --premium-ivory: #f6efdf;
+  --warm-paper: #ede2cc;
+  --dark-ink: #25231f;
+  --muted-ink: #5c584f;
 }
 
 @theme inline {
   --color-emerald-night: #071d19;
-  --color-forest: #10352c;
-  --color-gold: #c6a46a;
-  --color-ivory: #f5ebd7;
-  --color-bronze: #91683c;
-  --color-teal-glow: #477d70;
-  --color-ink: #1a2b26;
+  --color-forest: #123b30;
+  --color-burgundy: #542d36;
+  --color-champagne: #c5a16b;
+  --color-gold: #e7c98d;
+  --color-ivory: #f6efdf;
+  --color-paper: #ede2cc;
+  --color-ink: #25231f;
 
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-quote: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
@@ -29,7 +31,7 @@
 html,
 body {
   background-color: var(--midnight-emerald);
-  color: var(--warm-ivory);
+  color: var(--premium-ivory);
   font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -49,55 +51,63 @@ body {
   font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
 }
 
-/* Deep midnight emerald atmospheric stage */
+/* Deep midnight emerald atmospheric stage with subtle burgundy warmth */
 .stage-emerald {
   background:
-    radial-gradient(circle at 50% 42%, rgba(71, 125, 112, 0.22) 0%, transparent 52%),
-    radial-gradient(circle at 18% 82%, rgba(198, 164, 106, 0.08) 0%, transparent 45%),
-    linear-gradient(170deg, #04120f 0%, #071d19 42%, #0c2b24 100%);
+    radial-gradient(ellipse at 50% 38%, rgba(18, 59, 48, 0.42) 0%, transparent 56%),
+    radial-gradient(circle at 14% 88%, rgba(84, 45, 54, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 86% 14%, rgba(197, 161, 107, 0.08) 0%, transparent 40%),
+    linear-gradient(172deg, #04110e 0%, #071d19 46%, #0b2620 100%);
 }
 
 /* Realistic dark forest leather hardcover texture */
 .leather-cover {
   background:
-    radial-gradient(rgba(198, 164, 106, 0.06) 1px, transparent 0),
-    radial-gradient(rgba(0, 0, 0, 0.28) 1px, transparent 0),
-    linear-gradient(145deg, #133e33 0%, #0d2b24 52%, #091f1a 100%);
+    radial-gradient(rgba(197, 161, 107, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.26) 1px, transparent 0),
+    linear-gradient(145deg, #123b30 0%, #0c2922 52%, #071c17 100%);
   background-size: 16px 16px, 22px 22px, 100% 100%;
   background-position: 0 0, 8px 10px, 0 0;
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 200, 0.14),
-    inset 0 0 40px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(231, 201, 141, 0.16),
+    inset 0 0 42px rgba(0, 0, 0, 0.48);
 }
 
-/* Warm ivory cotton paper page texture (explicit solid fallback so pages are never transparent) */
+/* Premium ivory cotton paper page texture */
 .ivory-page {
-  background-color: #f6eedc !important;
+  background-color: #f6efdf !important;
   background-image:
-    radial-gradient(rgba(145, 104, 60, 0.05) 1px, transparent 0),
-    linear-gradient(155deg, #fbf6ea 0%, #f5ebd7 56%, #ecdec1 100%) !important;
-  background-size: 26px 26px, 100% 100%;
-  background-position: 0 0, 0 0;
-  color: #162621 !important;
-  box-shadow: inset 0 0 28px rgba(145, 104, 60, 0.14);
+    radial-gradient(rgba(84, 45, 54, 0.025) 1px, transparent 0),
+    radial-gradient(rgba(145, 104, 60, 0.045) 1px, transparent 0),
+    linear-gradient(155deg, #faf5e8 0%, #f6efdf 54%, #ede2cc 100%) !important;
+  background-size: 28px 28px, 20px 20px, 100% 100%;
+  background-position: 0 0, 10px 12px, 0 0;
+  color: #25231f !important;
+  box-shadow: inset 0 0 28px rgba(145, 104, 60, 0.12);
+}
+
+/* Burgundy silk ribbon bookmark */
+.ribbon-bookmark {
+  background: linear-gradient(90deg, #3c1f26 0%, #633540 48%, #47242c 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
 /* Subtle gutter shadow near spine */
 .page-shadow-left {
   background: linear-gradient(
     90deg,
-    rgba(7, 29, 25, 0) 80%,
-    rgba(7, 29, 25, 0.09) 95%,
-    rgba(7, 29, 25, 0.19) 100%
+    rgba(7, 29, 25, 0) 78%,
+    rgba(7, 29, 25, 0.08) 94%,
+    rgba(7, 29, 25, 0.18) 100%
   );
 }
 
 .page-shadow-right {
   background: linear-gradient(
     270deg,
-    rgba(7, 29, 25, 0) 80%,
-    rgba(7, 29, 25, 0.09) 95%,
-    rgba(7, 29, 25, 0.19) 100%
+    rgba(7, 29, 25, 0) 78%,
+    rgba(7, 29, 25, 0.08) 94%,
+    rgba(7, 29, 25, 0.18) 100%
   );
 }
 
@@ -105,14 +115,27 @@ body {
 .foil-gold {
   background: linear-gradient(
     135deg,
-    #f3dfb4 0%,
-    #c6a46a 38%,
-    #9c7442 70%,
-    #e6cb94 100%
+    #f6e4bc 0%,
+    #e7c98d 28%,
+    #c5a16b 58%,
+    #f0d8a4 84%,
+    #b68e53 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Sculpted 3D metallic depth text for final 2027 reveal */
+.foil-3d {
+  color: #e7c98d;
+  text-shadow:
+    0 1px 0 #b89258,
+    0 2px 0 #9b7743,
+    0 3px 0 #7f5f32,
+    0 4px 0 #634824,
+    0 5px 10px rgba(0, 0, 0, 0.45),
+    0 16px 38px rgba(197, 161, 107, 0.28);
 }
 
 .gold-rule-paper {
@@ -120,7 +143,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(145, 104, 60, 0.55) 50%,
+    rgba(197, 161, 107, 0.68) 50%,
     transparent 100%
   );
 }
@@ -130,17 +153,17 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(198, 164, 106, 0.7) 50%,
+    rgba(231, 201, 141, 0.72) 50%,
     transparent 100%
   );
 }
 
 .btn-foil {
-  background: linear-gradient(135deg, #e5c991 0%, #c6a46a 55%, #a8824c 100%);
+  background: linear-gradient(135deg, #edd39c 0%, #c5a16b 56%, #a8824c 100%);
   color: #071d19;
   box-shadow:
-    0 14px 36px -12px rgba(198, 164, 106, 0.45),
-    inset 0 1px 0 rgba(255, 250, 232, 0.65);
+    0 14px 36px -12px rgba(197, 161, 107, 0.46),
+    inset 0 1px 0 rgba(255, 250, 232, 0.72);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.25s ease,
     box-shadow 0.28s ease;
@@ -150,8 +173,8 @@ body {
   transform: translateY(-2px);
   filter: brightness(1.06);
   box-shadow:
-    0 18px 44px -10px rgba(198, 164, 106, 0.6),
-    inset 0 1px 0 rgba(255, 250, 232, 0.85);
+    0 18px 44px -10px rgba(197, 161, 107, 0.62),
+    inset 0 1px 0 rgba(255, 250, 232, 0.88);
 }
 
 /* Drop cap for chapter openers */
@@ -162,7 +185,7 @@ body {
   line-height: 0.86;
   padding-right: 0.35rem;
   padding-top: 0.1rem;
-  color: #10352c;
+  color: #542d36;
   font-weight: 600;
 }
 
@@ -193,15 +216,69 @@ body {
   border-radius: 9999px;
 }
 
+/* Gentle chapter entrance fade inside active reading view */
+@keyframes pageReveal {
+  from {
+    opacity: 0.2;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-reveal {
+  animation: pageReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* StPageFlip hard-edge crispness */
 .stf__wrapper {
   margin: 0 auto;
   max-width: 100%;
 }
 
+/* Soft golden glow for interactive Dua cards */
+.dua-glow {
+  box-shadow:
+    0 0 0 1px rgba(197, 161, 107, 0.38),
+    0 12px 36px -8px rgba(197, 161, 107, 0.32),
+    inset 0 0 28px rgba(231, 201, 141, 0.16);
+}
+
+/* Custom sleek volume slider */
+input[type="range"].gold-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(197, 161, 107, 0.28);
+  outline: none;
+}
+
+input[type="range"].gold-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #e7c98d;
+  border: 1px solid #071d19;
+  cursor: pointer;
+}
+
+input[type="range"].gold-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #e7c98d;
+  border: 1px solid #071d19;
+  cursor: pointer;
+}
+
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid #c6a46a;
+  outline: 2px solid #e7c98d;
   outline-offset: 2px;
 }
 
@@ -221,5 +298,6 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
   }
 }

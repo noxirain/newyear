@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#133e33" />
+      <stop offset="55%" stop-color="#09241e" />
+      <stop offset="100%" stop-color="#051310" />
+    </linearGradient>
+    <linearGradient id="gold" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3dfb4" />
+      <stop offset="48%" stop-color="#c6a46a" />
+      <stop offset="100%" stop-color="#9c7442" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep emerald rounded seal -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" />
+
+  <!-- Outer & inner antique gold border -->
+  <rect x="5" y="5" width="54" height="54" rx="11" stroke="url(#gold)" stroke-width="1.75" stroke-opacity="0.85" />
+  <rect x="9" y="9" width="46" height="46" rx="8" stroke="url(#gold)" stroke-width="0.9" stroke-opacity="0.45" />
+
+  <!-- Delicate gold sparkle at top center -->
+  <path
+    d="M32 13L33.4 17.6L38 19L33.4 20.4L32 25L30.6 20.4L26 19L30.6 17.6L32 13Z"
+    fill="url(#gold)"
+  />
+
+  <!-- Crisp serif "27" monogram -->
+  <text
+    x="32"
+    y="44"
+    text-anchor="middle"
+    fill="url(#gold)"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="22"
+    font-weight="600"
+    letter-spacing="1"
+  >27</text>
+
+  <!-- Subtle bottom gold rule -->
+  <line x1="21" y1="49" x2="43" y2="49" stroke="url(#gold)" stroke-width="1.1" stroke-opacity="0.7" />
+</svg>

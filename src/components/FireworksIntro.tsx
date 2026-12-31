@@ -2,11 +2,15 @@
 
 import React, { useEffect, useRef } from "react";
 import { motion } from "motion/react";
+import { Volume2, VolumeX } from "lucide-react";
 
 interface FireworksIntroProps {
   onComplete: () => void;
   onSkip: () => void;
+  onLaunch?: () => void;
   onBurst?: () => void;
+  soundOn?: boolean;
+  onToggleSound?: () => void;
   reducedMotion?: boolean;
 }
 
@@ -17,6 +21,7 @@ interface Rocket {
   vy: number;
   targetY: number;
   color: string;
+  scale: number;
   trail: { x: number; y: number }[];
 }
 
@@ -29,6 +34,7 @@ interface Spark {
   maxLife: number;
   color: string;
   size: number;
+  gravity: number;
   trail: { x: number; y: number }[];
 }
 
@@ -39,19 +45,66 @@ interface Star {
   phase: number;
 }
 
-const PALETTE = ["#f3dfb4", "#c6a46a", "#e8cb92", "#f5ebd7", "#b5844f"];
+interface Building {
+  x: number;
+  w: number;
+  h: number;
+  windows: { rx: number; ry: number; lit: boolean; warm: boolean }[];
+}
+
+interface Flash {
+  x: number;
+  y: number;
+  r: number;
+  alpha: number;
+  color: string;
+}
+
+const PALETTE = ["#f6e4bc", "#e7c98d", "#c5a16b", "#f6efdf", "#d8b279"];
+
+function buildSkyline(): Building[] {
+  const buildings: Building[] = [];
+  let cursor = -0.02;
+  let idx = 0;
+  while (cursor < 1.04) {
+    const w = 0.036 + ((idx * 19) % 5) * 0.011;
+    const h = 0.08 + ((idx * 31) % 7) * 0.024;
+    const cols = Math.max(2, Math.floor(w * 95));
+    const rows = Math.max(3, Math.floor(h * 58));
+    const windows: Building["windows"] = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const hash = (idx * 73 + r * 37 + c * 17) % 11;
+        if (hash < 4) {
+          windows.push({
+            rx: (c + 0.5) / cols,
+            ry: (r + 0.5) / rows,
+            lit: true,
+            warm: hash !== 2,
+          });
+        }
+      }
+    }
+    buildings.push({ x: cursor, w, h, windows });
+    cursor += w + ((idx % 3 === 0) ? 0.004 : -0.002);
+    idx++;
+  }
+  return buildings;
+}
 
 export function FireworksIntro({
   onComplete,
   onSkip,
+  onLaunch,
   onBurst,
+  soundOn = false,
+  onToggleSound,
   reducedMotion = false,
 }: FireworksIntroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    // Transition from fireworks -> 3D book reveal after ~6.8s (or quickly if reduced motion)
-    const totalDuration = reducedMotion ? 1600 : 6800;
+    const totalDuration = reducedMotion ? 1800 : 7600;
     const endTimer = window.setTimeout(onComplete, totalDuration);
 
     const canvas = canvasRef.current;
@@ -76,46 +129,47 @@ export function FireworksIntro({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     sizeCanvas();
+    window.addEventListener("resize", sizeCanvas);
 
-    const onResize = () => {
-      sizeCanvas();
-    };
-    window.addEventListener("resize", onResize);
-
-    const stars: Star[] = Array.from({ length: 110 }, (_, i) => ({
+    const stars: Star[] = Array.from({ length: 120 }, (_, i) => ({
       x: ((i * 97.3) % 100) / 100,
-      y: ((i * 53.7) % 85) / 100,
-      r: 0.7 + (i % 3) * 0.5,
-      phase: i * 0.7,
+      y: ((i * 53.7) % 78) / 100,
+      r: 0.6 + (i % 3) * 0.48,
+      phase: i * 0.72,
     }));
 
+    const skyline = buildSkyline();
     const rockets: Rocket[] = [];
     const sparks: Spark[] = [];
+    const flashes: Flash[] = [];
+    let skyGlow = 0;
 
-    const launchRocket = (normX?: number) => {
-      const startX = (normX ?? 0.18 + Math.random() * 0.64) * width;
-      const targetY = (0.16 + Math.random() * 0.28) * height;
+    const launchRocket = (normX?: number, scale = 1) => {
+      const startX = (normX ?? 0.16 + Math.random() * 0.68) * width;
+      const targetY = (0.14 + Math.random() * 0.28) * height;
       const color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
       rockets.push({
         x: startX,
-        y: height + 10,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: -(8.2 + Math.random() * 2.8),
+        y: height * 0.94,
+        vx: (Math.random() - 0.5) * 1.15,
+        vy: -(7.8 + Math.random() * 2.6),
         targetY,
         color,
+        scale,
         trail: [],
       });
+      onLaunch?.();
     };
 
-    const explode = (x: number, y: number, color: string) => {
+    const explode = (x: number, y: number, color: string, scale = 1) => {
       const isSmallScreen = width < 640;
-      const count = isSmallScreen
-        ? 44 + Math.floor(Math.random() * 18)
-        : 64 + Math.floor(Math.random() * 28);
+      const baseCount = isSmallScreen ? 46 : 74;
+      const count = Math.floor((baseCount + Math.random() * 24) * scale);
+
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
-        const speed = 1.4 + Math.random() * 4.4;
-        const life = 58 + Math.floor(Math.random() * 38);
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        const speed = (1.1 + Math.random() * 4.5) * scale;
+        const life = 62 + Math.floor(Math.random() * 44);
         sparks.push({
           x,
           y,
@@ -123,26 +177,57 @@ export function FireworksIntro({
           vy: Math.sin(angle) * speed,
           life,
           maxLife: life,
-          color: Math.random() > 0.28 ? color : "#f5ebd7",
-          size: 1.2 + Math.random() * 1.8,
+          color: Math.random() > 0.28 ? color : "#f6efdf",
+          size: (1.15 + Math.random() * 1.7) * Math.min(1.1, scale + 0.1),
+          gravity: 0.04 + Math.random() * 0.022,
           trail: [],
         });
       }
+
+      // Delicate inner shimmer ring
+      const innerCount = Math.floor(count * 0.28);
+      for (let i = 0; i < innerCount; i++) {
+        const angle = (Math.PI * 2 * i) / innerCount;
+        const speed = (0.7 + Math.random() * 1.2) * scale;
+        const life = 48 + Math.floor(Math.random() * 24);
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life,
+          maxLife: life,
+          color: "#f6e4bc",
+          size: 1.0,
+          gravity: 0.025,
+          trail: [],
+        });
+      }
+
+      flashes.push({
+        x,
+        y,
+        r: (isSmallScreen ? 150 : 250) * scale,
+        alpha: 0.3,
+        color,
+      });
+      skyGlow = Math.min(0.28, skyGlow + 0.14 * scale);
       onBurst?.();
     };
 
-    // Choreographed golden launches
-    const launchTimes = [
-      { t: 450, x: 0.3 },
-      { t: 1150, x: 0.7 },
-      { t: 1950, x: 0.5 },
-      { t: 2800, x: 0.22 },
-      { t: 3150, x: 0.78 },
-      { t: 4100, x: 0.44 },
-      { t: 4450, x: 0.58 },
+    // Scene 1 (0–1.5s) peaceful midnight sky, Scene 2 choreographed bursts
+    const launchPlan = [
+      { t: 1200, x: 0.26, s: 0.9 },
+      { t: 1850, x: 0.74, s: 0.85 },
+      { t: 2650, x: 0.5, s: 1.15 },
+      { t: 3500, x: 0.2, s: 0.82 },
+      { t: 3820, x: 0.8, s: 0.95 },
+      { t: 4750, x: 0.42, s: 1.05 },
+      { t: 5100, x: 0.6, s: 0.95 },
+      { t: 5800, x: 0.5, s: 1.2 },
     ];
-    const timers = launchTimes.map(({ t, x }) =>
-      window.setTimeout(() => launchRocket(x), t)
+    const timers = launchPlan.map(({ t, x, s }) =>
+      window.setTimeout(() => launchRocket(x, s), t)
     );
 
     let rafId = 0;
@@ -150,31 +235,61 @@ export function FireworksIntro({
 
     const frame = () => {
       tick++;
-      // Soft trail fade into deep midnight emerald
-      ctx.fillStyle = "rgba(4, 18, 15, 0.24)";
+      skyGlow *= 0.945;
+
+      // Soft atmospheric trail fade over deep midnight emerald
+      ctx.fillStyle = "rgba(4, 15, 13, 0.24)";
       ctx.fillRect(0, 0, width, height);
 
-      // Draw gentle stars
+      // Subtle warm horizon mist illuminated by bursts
+      const horizonGrad = ctx.createLinearGradient(0, height * 0.58, 0, height);
+      horizonGrad.addColorStop(0, "rgba(18, 59, 48, 0)");
+      horizonGrad.addColorStop(
+        0.72,
+        `rgba(84, 45, 54, ${0.12 + skyGlow * 0.35})`
+      );
+      horizonGrad.addColorStop(
+        1,
+        `rgba(197, 161, 107, ${0.06 + skyGlow * 0.28})`
+      );
+      ctx.fillStyle = horizonGrad;
+      ctx.fillRect(0, height * 0.58, width, height * 0.42);
+
+      // Ambient burst glow flashes
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i];
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        grad.addColorStop(0, `rgba(246, 228, 188, ${f.alpha})`);
+        grad.addColorStop(0.45, `rgba(197, 161, 107, ${f.alpha * 0.35})`);
+        grad.addColorStop(1, "rgba(7, 29, 25, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.alpha *= 0.89;
+        if (f.alpha < 0.01) flashes.splice(i, 1);
+      }
+
+      // Subtle twinkling stars
       stars.forEach((s) => {
-        const alpha = 0.25 + 0.5 * Math.sin(tick * 0.03 + s.phase);
-        ctx.fillStyle = `rgba(245, 235, 215, ${Math.max(0.1, alpha)})`;
+        const alpha = 0.22 + 0.5 * Math.sin(tick * 0.025 + s.phase);
+        ctx.fillStyle = `rgba(246, 239, 223, ${Math.max(0.08, alpha)})`;
         ctx.beginPath();
         ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Update rockets
+      // Rockets ascending
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.trail.push({ x: r.x, y: r.y });
-        if (r.trail.length > 10) r.trail.shift();
+        if (r.trail.length > 11) r.trail.shift();
         r.x += r.vx;
         r.y += r.vy;
         r.vy += 0.08;
 
-        // Glow trail
-        ctx.strokeStyle = "rgba(243, 223, 180, 0.65)";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(231, 201, 141, 0.6)";
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         r.trail.forEach((pt, idx) => {
           if (idx === 0) ctx.moveTo(pt.x, pt.y);
@@ -184,31 +299,31 @@ export function FireworksIntro({
 
         ctx.fillStyle = "#fff5dc";
         ctx.beginPath();
-        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.arc(r.x, r.y, 2.0, 0, Math.PI * 2);
         ctx.fill();
 
         if (r.y <= r.targetY || r.vy >= -0.4) {
-          explode(r.x, r.y, r.color);
+          explode(r.x, r.y, r.color, r.scale);
           rockets.splice(i, 1);
         }
       }
 
-      // Update burst sparks
+      // Sparks falling with graceful willow trails
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i];
         p.trail.push({ x: p.x, y: p.y });
-        if (p.trail.length > 6) p.trail.shift();
+        if (p.trail.length > 7) p.trail.shift();
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.968;
-        p.vy = p.vy * 0.968 + 0.048;
+        p.vx *= 0.966;
+        p.vy = p.vy * 0.966 + p.gravity;
         p.life -= 1;
 
         const alpha = Math.max(0, p.life / p.maxLife);
         if (p.trail.length > 1) {
           ctx.strokeStyle = p.color;
-          ctx.globalAlpha = alpha * 0.55;
-          ctx.lineWidth = p.size * 0.7;
+          ctx.globalAlpha = alpha * 0.5;
+          ctx.lineWidth = p.size * 0.72;
           ctx.beginPath();
           p.trail.forEach((pt, idx) => {
             if (idx === 0) ctx.moveTo(pt.x, pt.y);
@@ -229,11 +344,37 @@ export function FireworksIntro({
         }
       }
 
+      // Distant illuminated architectural skyline silhouette
+      skyline.forEach((b) => {
+        const bx = b.x * width;
+        const bw = b.w * width;
+        const bh = b.h * height;
+        const by = height - bh;
+
+        ctx.fillStyle = "#040f0c";
+        ctx.fillRect(bx, by, bw + 1, bh);
+
+        // Soft rim light from sky bursts
+        if (skyGlow > 0.02) {
+          ctx.fillStyle = `rgba(231, 201, 141, ${skyGlow * 0.25})`;
+          ctx.fillRect(bx, by, bw, 1.2);
+        }
+
+        // Tiny warm architectural windows
+        b.windows.forEach((win) => {
+          const wx = bx + win.rx * bw;
+          const wy = by + win.ry * bh;
+          ctx.fillStyle = win.warm
+            ? "rgba(231, 201, 141, 0.36)"
+            : "rgba(246, 239, 223, 0.2)";
+          ctx.fillRect(wx, wy, 2.2, 3.0);
+        });
+      });
+
       rafId = window.requestAnimationFrame(frame);
     };
 
-    // Initial background fill
-    ctx.fillStyle = "#04120f";
+    ctx.fillStyle = "#040f0d";
     ctx.fillRect(0, 0, width, height);
     rafId = window.requestAnimationFrame(frame);
 
@@ -241,50 +382,73 @@ export function FireworksIntro({
       window.clearTimeout(endTimer);
       timers.forEach((id) => window.clearTimeout(id));
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", sizeCanvas);
     };
-  }, [onComplete, onBurst, reducedMotion]);
+  }, [onComplete, onLaunch, onBurst, reducedMotion]);
 
   return (
     <section
       aria-label="New Year 2027 Celebration"
-      className="fixed inset-0 z-50 bg-[#04120f] overflow-hidden flex flex-col items-center justify-center"
+      className="fixed inset-0 z-50 bg-[#040f0d] overflow-hidden flex flex-col items-center justify-center"
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
       {/* Centered metallic 2027 reveal */}
-      <div className="relative z-10 text-center px-5 pointer-events-none select-none safe-pl safe-pr">
+      <div className="relative z-10 text-center px-5 pointer-events-none select-none safe-pl safe-pr -mt-10 sm:-mt-12">
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.0, delay: 0.4 }}
-          className="font-ui text-[11px] sm:text-sm uppercase tracking-[0.38em] sm:tracking-[0.42em] text-[#C6A46A] mb-2 sm:mb-3"
+          className="font-ui text-[11px] sm:text-xs uppercase tracking-[0.42em] text-[#E7C98D] mb-2 sm:mb-3"
         >
           Welcome To
         </motion.p>
         <motion.h1
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.25, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="font-heading text-6xl sm:text-8xl md:text-[7.5rem] font-normal tracking-[0.14em] sm:tracking-[0.18em] foil-gold drop-shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
+          transition={{ duration: 1.3, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="font-heading text-6xl sm:text-8xl md:text-[8rem] font-normal tracking-[0.16em] foil-gold drop-shadow-[0_14px_44px_rgba(0,0,0,0.72)]"
         >
           2027
         </motion.h1>
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 1.0, delay: 1.25, ease: [0.22, 1, 0.36, 1] }}
+          className="gold-rule-cover w-24 sm:w-32 mx-auto my-3 sm:my-4 origin-center"
+        />
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.0, delay: 1.65 }}
-          className="font-editorial-quote italic text-xl sm:text-3xl text-[#F5EBD7]/90 mt-2.5 sm:mt-3"
+          transition={{ duration: 1.0, delay: 1.5 }}
+          className="font-editorial-quote italic text-2xl sm:text-3xl text-[#F6EFDF]/92"
         >
-          A New Beginning — For Sharfa Ma&apos;am
+          A New Beginning
         </motion.p>
       </div>
+
+      {/* Sound toggle (user gesture unlocks authentic firework SFX) */}
+      {onToggleSound && (
+        <button
+          type="button"
+          onClick={onToggleSound}
+          aria-label={soundOn ? "Mute celebration sound" : "Enable celebration sound"}
+          className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-[max(1.25rem,env(safe-area-inset-left))] sm:left-10 z-20 min-h-[44px] inline-flex items-center gap-2 rounded-full border backdrop-blur-md px-4 sm:px-5 py-2 font-ui text-[11px] uppercase tracking-[0.2em] transition-colors cursor-pointer touch-manipulation ${
+            soundOn
+              ? "border-[#E7C98D]/70 bg-[#123B30]/85 text-[#E7C98D]"
+              : "border-[#C5A16B]/50 bg-[#071D19]/75 text-[#F6EFDF]/90 hover:border-[#E7C98D] hover:text-[#E7C98D]"
+          }`}
+        >
+          {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+          <span>{soundOn ? "Sound On" : "Enable Sound"}</span>
+        </button>
+      )}
 
       {/* Skip Intro always visible */}
       <button
         type="button"
         onClick={onSkip}
-        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] sm:right-10 z-20 min-h-[44px] rounded-full border border-[#C6A46A]/45 bg-[#071D19]/75 backdrop-blur-md px-5 py-2 font-ui text-[11px] uppercase tracking-[0.24em] text-[#F5EBD7]/90 hover:border-[#C6A46A] hover:text-[#C6A46A] transition-colors cursor-pointer touch-manipulation"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] sm:right-10 z-20 min-h-[44px] rounded-full border border-[#C5A16B]/50 bg-[#071D19]/75 backdrop-blur-md px-5 py-2 font-ui text-[11px] uppercase tracking-[0.24em] text-[#F6EFDF]/90 hover:border-[#E7C98D] hover:text-[#E7C98D] transition-colors cursor-pointer touch-manipulation"
       >
         Skip Intro
       </button>
